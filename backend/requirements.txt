@@ -1,0 +1,39 @@
+# FastAPI and server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+python-jose[cryptography]==3.3.0
+
+# Database
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+pgvector==0.2.4
+
+# AI/ML - RAG
+anthropic==0.18.1
+langchain==0.1.6
+langchain-anthropic==0.1.1
+langchain-community==0.0.19
+langchain-core==0.1.22
+
+# Embeddings and Vector Store
+voyageai==0.2.1
+tiktoken==0.5.2
+
+# Document Processing
+pypdf==4.0.1
+python-docx==1.1.0
+
+# AWS
+boto3==1.34.34
+
+# WhatsApp - Twilio
+twilio==8.13.0
+
+# Utilities
+python-dotenv==1.0.1
+pydantic==2.6.0
+pydantic-settings==2.1.0
+redis==5.0.1
+httpx==0.26.0

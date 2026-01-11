@@ -1,0 +1,72 @@
+version: '3.8'
+
+# SSL Production override
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.ssl.yml up -d
+
+services:
+  backend:
+    restart: always
+    environment:
+      - DEBUG=false
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+
+  frontend:
+    restart: always
+
+  redis:
+    restart: always
+
+  # Nginx with SSL
+  nginx:
+    image: nginx:alpine
+    container_name: chatbot-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.ssl.conf:/etc/nginx/nginx.conf.template:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - certbot-www:/var/www/certbot:ro
+      - certbot-conf:/etc/letsencrypt:ro
+      - /var/log/nginx:/var/log/nginx
+    environment:
+      - DOMAIN_NAME=${DOMAIN_NAME}
+    command: /bin/sh -c "envsubst '$$DOMAIN_NAME' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - chatbot-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Certbot for Let's Encrypt
+  certbot:
+    image: certbot/certbot:latest
+    container_name: chatbot-certbot
+    volumes:
+      - certbot-www:/var/www/certbot
+      - certbot-conf:/etc/letsencrypt
+    depends_on:
+      - nginx
+    networks:
+      - chatbot-network
+    # Run once to get certificates, then exit
+    # For renewal, use: docker-compose run certbot renew
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+volumes:
+  certbot-www:
+  certbot-conf:
+
+networks:
+  chatbot-network:
+    driver: bridge
